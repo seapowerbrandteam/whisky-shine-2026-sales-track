@@ -11,51 +11,50 @@
     <!-- SheetJS for Excel Export -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
-        /* 禁止整個頁面的 touch 縮放/雙擊放大，同時保持滾動能力 */
         html, body, button, input, div {
             touch-action: manipulation;
         }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        .touch-btn { min-height: 48px; min-width: 48px; }
+        .touch-btn { min-height: 44px; min-width: 44px; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-red-500 selection:text-white">
+<body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col antialiased selection:bg-[#990000] selection:text-white">
 
     <!-- App Container -->
     <div id="app" class="flex-1 flex flex-col max-w-4xl w-full mx-auto pb-8">
 
-        <!-- Header -->
-        <header class="bg-white border-b border-red-200 sticky top-0 z-30 px-4 py-3.5 flex items-center justify-between shadow-sm">
+        <!-- Minimalist Header with #990000 Accent -->
+        <header class="bg-white/95 backdrop-blur-sm border-b border-zinc-200 sticky top-0 z-30 px-4 py-3 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 bg-red-700 text-white rounded-xl flex items-center justify-center shadow-md">
-                    <i class="fa-solid fa-wine-glass text-xl"></i>
+                <div class="w-9 h-9 bg-[#990000] text-white rounded-lg flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-whiskey-glass text-base"></i>
                 </div>
                 <div>
-                    <h1 class="text-lg font-bold text-red-900 leading-tight" id="header-title">Whisky Event Tracker</h1>
-                    <span id="user-badge" class="text-xs font-semibold text-slate-500 hidden flex items-center mt-0.5">
-                        <i class="fa-solid fa-user-check text-red-600 mr-1.5"></i><span id="display-user-name"></span>
+                    <h1 class="text-base font-bold text-zinc-900 tracking-tight leading-tight" id="header-title">Whisky Event Tracker</h1>
+                    <span id="user-badge" class="text-xs font-medium text-zinc-500 hidden flex items-center mt-0.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#990000] mr-1.5"></span><span id="display-user-name"></span>
                     </span>
                 </div>
             </div>
 
-            <div class="flex items-center space-x-2">
-                <!-- Language Selector (Requirement 2) -->
-                <button id="btn-lang" class="bg-red-50 hover:bg-red-100 border border-red-300 px-3.5 py-2 rounded-xl text-xs font-bold text-red-700 transition touch-btn flex items-center shadow-sm">
+            <div class="flex items-center space-x-1.5">
+                <!-- Language Selector -->
+                <button id="btn-lang" class="bg-white hover:bg-red-50/50 border border-zinc-300 px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-800 transition touch-btn flex items-center">
                     繁中
                 </button>
-                <!-- Export Excel Button (Requirement 3: Icon only) -->
-                <button id="btn-export" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white w-10 h-10 rounded-xl text-xs font-bold transition flex items-center justify-center shadow-md touch-btn" title="Export Report">
-                    <i class="fa-solid fa-file-excel text-base"></i>
+                <!-- Export Excel Button -->
+                <button id="btn-export" class="hidden bg-zinc-900 hover:bg-zinc-800 text-white w-9 h-9 rounded-lg text-xs font-medium transition flex items-center justify-center touch-btn" title="Export Report">
+                    <i class="fa-solid fa-file-excel text-sm"></i>
                 </button>
                 <!-- Clear Database Button -->
-                <button id="btn-clear" class="hidden bg-red-100 hover:bg-red-200 border border-red-300 text-red-700 w-10 h-10 rounded-xl text-xs font-bold transition flex items-center justify-center touch-btn shadow-sm" title="Clear All Data">
-                    <i class="fa-solid fa-trash-can text-base"></i>
+                <button id="btn-clear" class="hidden bg-white hover:bg-red-50 border border-zinc-300 text-zinc-600 hover:text-[#990000] w-9 h-9 rounded-lg text-xs font-medium transition flex items-center justify-center touch-btn" title="Clear All Data">
+                    <i class="fa-solid fa-trash-can text-sm"></i>
                 </button>
                 <!-- Logout Button -->
-                <button id="btn-logout" class="hidden bg-slate-100 hover:bg-red-50 hover:text-red-600 border border-slate-300 text-slate-600 w-10 h-10 rounded-xl text-xs font-bold transition flex items-center justify-center touch-btn shadow-sm" title="Logout">
-                    <i class="fa-solid fa-right-from-bracket text-base"></i>
+                <button id="btn-logout" class="hidden bg-white hover:bg-zinc-100 border border-zinc-300 text-zinc-600 w-9 h-9 rounded-lg text-xs font-medium transition flex items-center justify-center touch-btn" title="Logout">
+                    <i class="fa-solid fa-right-from-bracket text-sm"></i>
                 </button>
             </div>
         </header>
@@ -64,71 +63,95 @@
         <main class="flex-1 p-4 sm:p-5 flex flex-col">
 
             <!-- 1. LOGIN / AUTH MODAL -->
-            <div id="auth-screen" class="my-auto max-w-md w-full mx-auto bg-white border border-red-100 p-7 rounded-3xl shadow-xl">
+            <div id="auth-screen" class="my-auto max-w-md w-full mx-auto bg-white border border-zinc-200 p-7 rounded-2xl shadow-sm">
                 <div class="text-center mb-6">
-                    <div class="w-20 h-20 bg-red-50 border border-red-200 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner">
-                        <i class="fa-solid fa-lock text-red-600 text-3xl"></i>
+                    <div class="w-14 h-14 bg-red-50 border border-red-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-lock text-[#990000] text-xl"></i>
                     </div>
-                    <h2 class="text-2xl font-bold text-slate-900" data-i18n="accessTitle">Event Access Required</h2>
-                    <p class="text-sm text-slate-500 mt-1" data-i18n="accessSubtitle">Enter password and your name to log sales.</p>
+                    <h2 class="text-xl font-bold text-zinc-900" data-i18n="accessTitle">Event Access Required</h2>
+                    <p class="text-xs text-zinc-500 mt-1" data-i18n="accessSubtitle">Enter password and your name to log sales.</p>
                 </div>
 
-                <form id="form-auth" class="space-y-5" onsubmit="return false;">
+                <form id="form-auth" class="space-y-4" onsubmit="return false;">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="lblPassword">Access Password</label>
-                        <input type="password" id="input-pass" placeholder="•••••••" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500 text-center tracking-widest text-xl font-bold shadow-sm" required />
+                        <label class="block text-xs font-semibold text-zinc-600 uppercase tracking-wider mb-1.5" data-i18n="lblPassword">Access Password</label>
+                        <input type="password" id="input-pass" placeholder="•••••••" class="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-4 py-3 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#990000] text-center tracking-widest text-lg font-bold" required />
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="lblUserName">Your Name / Staff ID</label>
-                        <input type="text" id="input-name" placeholder="e.g. Alex" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-slate-900 text-base font-semibold placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500 shadow-sm" required />
+                        <label class="block text-xs font-semibold text-zinc-600 uppercase tracking-wider mb-1.5" data-i18n="lblUserName">Your Name / Staff ID</label>
+                        <input type="text" id="input-name" placeholder="e.g. Alex" class="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-4 py-3 text-zinc-900 text-sm font-medium placeholder-zinc-400 focus:outline-none focus:border-[#990000]" required />
                     </div>
-                    <button type="submit" id="btn-login" class="w-full bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold py-4 rounded-xl transition shadow-lg text-base touch-btn">
+                    <button type="submit" id="btn-login" class="w-full bg-[#990000] hover:bg-[#7a0000] active:bg-[#600000] text-white font-semibold py-3.5 rounded-xl transition text-sm touch-btn shadow-sm">
                         <span data-i18n="btnLogin">Enter System</span>
                     </button>
                 </form>
             </div>
 
             <!-- 2. MAIN POS INTERFACE -->
-            <div id="pos-screen" class="hidden flex-1 flex flex-col space-y-5">
+            <div id="pos-screen" class="hidden flex-1 flex flex-col space-y-4">
 
-                <!-- FILTERS SECTION (BUTTON PILLS) -->
-                <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
-                    <div class="flex items-center justify-between text-xs font-bold text-slate-500 px-1">
-                        <span class="flex items-center"><i class="fa-solid fa-filter text-red-600 mr-1.5 text-sm"></i> <span data-i18n="filterTitle">Product Filter</span></span>
-                        <button id="btn-reset-filters" class="text-red-600 hover:text-red-800 font-bold hidden text-xs" data-i18n="resetFilters">Reset Filters</button>
+                <!-- TOTAL REVENUE SUMMARY BANNER -->
+                <section class="bg-zinc-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm flex items-center justify-between border-t-4 border-[#990000]">
+                    <div>
+                        <span class="text-[11px] font-semibold uppercase tracking-widest text-zinc-400 block" data-i18n="totalRevenueLabel">Total Event Revenue</span>
+                        <div class="text-2xl sm:text-3xl font-bold tracking-tight mt-0.5 font-mono text-white" id="grand-total-revenue">MOP 0</div>
+                    </div>
+                    <div class="text-right space-y-1 border-l border-zinc-700 pl-4">
+                        <div class="text-xs text-zinc-300">
+                            <span class="text-zinc-400" data-i18n="soldGlassLabel">Paid Glass:</span>
+                            <span class="font-bold font-mono ml-1 text-white" id="grand-total-glass">0</span>
+                        </div>
+                        <div class="text-xs text-zinc-300">
+                            <span class="text-zinc-400" data-i18n="soldBottleLabel">Paid Bottle:</span>
+                            <span class="font-bold font-mono ml-1 text-white" id="grand-total-bottle">0</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- FILTERS SECTION -->
+                <section class="bg-white border border-zinc-200 rounded-2xl p-4 space-y-3.5">
+                    <div class="flex items-center justify-between text-xs font-semibold text-zinc-500">
+                        <span class="flex items-center"><i class="fa-solid fa-sliders text-[#990000] mr-1.5"></i> <span data-i18n="filterTitle">Catalog Filter</span></span>
+                        <button id="btn-reset-filters" class="text-[#990000] underline hover:opacity-80 font-semibold hidden text-xs" data-i18n="resetFilters">Reset</button>
                     </div>
 
-                    <!-- Filter 1: Country Buttons -->
+                    <!-- Filter 1: Region / Country Buttons -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-2" data-i18n="lblCountry">Country</label>
-                        <div id="country-pills" class="flex flex-wrap gap-2">
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5" data-i18n="lblCountry">Origin / Country</label>
+                        <div id="country-pills" class="flex flex-wrap gap-1.5">
                             <!-- Country pills dynamically populated -->
                         </div>
                     </div>
 
-                    <!-- Filter 2: Brand Buttons -->
+                    <!-- Filter 2: Brand Buttons (Promo brands highlighted) -->
                     <div id="brand-container">
-                        <label class="block text-xs font-bold text-slate-600 mb-2" data-i18n="lblBrand">Brand</label>
-                        <div id="brand-pills" class="flex flex-wrap gap-2">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400" data-i18n="lblBrand">Brand</label>
+                            <span class="text-[10px] text-[#990000] font-medium flex items-center">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#990000] mr-1"></span>
+                                <span data-i18n="promoBrandLegend">Event Promo Brand</span>
+                            </span>
+                        </div>
+                        <div id="brand-pills" class="flex flex-wrap gap-1.5">
                             <!-- Brand pills dynamically populated -->
                         </div>
                     </div>
 
                     <!-- Search Input -->
-                    <div class="relative pt-1">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-5 text-slate-400 text-sm"></i>
-                        <input type="text" id="input-search" placeholder="Search Code or Product Name..." class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-4 py-3 text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500 shadow-sm">
+                    <div class="relative pt-0.5">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-zinc-400 text-xs"></i>
+                        <input type="text" id="input-search" placeholder="Search Code or Product Name..." class="w-full bg-zinc-50 border border-zinc-200 rounded-xl pl-9 pr-4 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#990000] focus:bg-white transition">
                     </div>
                 </section>
 
                 <!-- PRODUCT LIST -->
-                <section class="flex-1 space-y-3.5">
+                <section class="flex-1 space-y-3">
                     <div class="flex items-center justify-between px-1">
-                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider" data-i18n="productList">Product Catalog</span>
-                        <span id="product-count" class="text-xs bg-red-100 text-red-800 font-extrabold px-2.5 py-1 rounded-full border border-red-200">0 items</span>
+                        <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider" data-i18n="productList">Product Catalog</span>
+                        <span id="product-count" class="text-xs bg-red-50 text-[#990000] border border-red-200/70 font-semibold px-2.5 py-0.5 rounded-full">0 items</span>
                     </div>
 
-                    <div id="product-list-container" class="space-y-3.5">
+                    <div id="product-list-container" class="space-y-3">
                         <!-- Products will be injected here dynamically -->
                     </div>
                 </section>
@@ -136,95 +159,98 @@
         </main>
     </div>
 
-    <!-- MODAL 1: RECORD TRANSACTION MODAL (Requirement 1: Click outside to close) -->
-    <div id="modal-sale" onclick="closeSaleModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div onclick="event.stopPropagation()" class="bg-white border border-slate-200 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl space-y-5 animate-in slide-in-from-bottom duration-200">
-            <div class="flex justify-between items-start border-b border-slate-100 pb-3.5">
+    <!-- MODAL 1: RECORD TRANSACTION MODAL -->
+    <div id="modal-sale" onclick="closeSaleModal()" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div onclick="event.stopPropagation()" class="bg-white border border-zinc-200 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-6 shadow-xl space-y-5">
+            <div class="flex justify-between items-start border-b border-zinc-100 pb-3">
                 <div>
-                    <span id="modal-sale-code" class="text-xs font-mono font-bold bg-red-100 text-red-800 px-2.5 py-1 rounded-md border border-red-200">CODE</span>
-                    <h3 id="modal-sale-title" class="text-lg font-bold text-slate-900 mt-2 leading-snug">Product Title</h3>
+                    <div class="flex items-center space-x-2">
+                        <span id="modal-sale-code" class="text-xs font-mono font-semibold bg-zinc-100 text-zinc-700 px-2 py-0.5 rounded">CODE</span>
+                        <span id="modal-sale-promo-badge" class="hidden text-[10px] font-bold bg-[#990000] text-white px-2 py-0.5 rounded uppercase tracking-wider">PROMO</span>
+                    </div>
+                    <h3 id="modal-sale-title" class="text-base font-bold text-zinc-900 mt-1.5 leading-snug">Product Title</h3>
                 </div>
-                <button onclick="closeSaleModal()" class="text-slate-400 hover:text-slate-700 p-1.5 touch-btn">
-                    <i class="fa-solid fa-xmark text-2xl"></i>
+                <button onclick="closeSaleModal()" class="text-zinc-400 hover:text-zinc-800 p-1 touch-btn">
+                    <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
 
             <!-- Prices Summary -->
-            <div class="grid grid-cols-2 gap-3 bg-red-50/60 p-3.5 rounded-2xl border border-red-100 text-sm">
+            <div id="modal-price-box" class="grid grid-cols-2 gap-3 bg-zinc-50 p-3 rounded-xl border border-zinc-200 text-sm">
                 <div>
-                    <span class="text-xs text-slate-500 font-semibold block" data-i18n="glassPrice">Glass Price (15ml):</span>
-                    <span id="modal-sale-glass-price" class="font-extrabold text-red-700 text-base">MOP 0</span>
+                    <span class="text-xs text-zinc-500 block" data-i18n="glassPrice">Glass Price (15ml):</span>
+                    <span id="modal-sale-glass-price" class="font-bold text-zinc-900 text-base font-mono">MOP 0</span>
                 </div>
                 <div>
-                    <span class="text-xs text-slate-500 font-semibold block" data-i18n="bottlePrice">Bottle Price:</span>
-                    <span id="modal-sale-bottle-price" class="font-extrabold text-red-700 text-base">MOP 0</span>
+                    <span class="text-xs text-zinc-500 block" data-i18n="bottlePrice">Bottle Price:</span>
+                    <span id="modal-sale-bottle-price" class="font-bold text-[#990000] text-base font-mono">MOP 0</span>
                 </div>
             </div>
 
             <!-- Transaction Type Options -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2" data-i18n="selectType">Select Transaction Type</label>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button type="button" onclick="selectSaleType('glass')" id="type-glass" class="sale-type-btn touch-btn border-2 border-slate-200 bg-slate-50 hover:bg-red-50 p-3.5 rounded-2xl text-left flex flex-col justify-between transition shadow-sm">
-                        <span class="text-sm font-bold text-slate-900"><i class="fa-solid fa-glass-whiskey text-red-600 mr-1.5 text-base"></i> <span data-i18n="typeGlass">1 Glass</span></span>
-                        <span class="text-xs text-slate-500 font-medium mt-1">Paid Glass</span>
+                <label class="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2" data-i18n="selectType">Select Transaction Type</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="selectSaleType('glass')" id="type-glass" class="sale-type-btn touch-btn border border-zinc-200 bg-white hover:bg-zinc-50 p-3 rounded-xl text-left flex flex-col justify-between transition">
+                        <span class="text-sm font-bold text-zinc-900"><i class="fa-solid fa-whiskey-glass text-[#990000] mr-1.5 text-xs"></i> <span data-i18n="typeGlass">1 Glass</span></span>
+                        <span class="text-[11px] text-zinc-400 mt-0.5">Paid Glass</span>
                     </button>
 
-                    <button type="button" onclick="selectSaleType('bottle')" id="type-bottle" class="sale-type-btn touch-btn border-2 border-slate-200 bg-slate-50 hover:bg-red-50 p-3.5 rounded-2xl text-left flex flex-col justify-between transition shadow-sm">
-                        <span class="text-sm font-bold text-slate-900"><i class="fa-solid fa-bottle-wine text-emerald-600 mr-1.5 text-base"></i> <span data-i18n="typeBottle">1 Bottle</span></span>
-                        <span class="text-xs text-slate-500 font-medium mt-1">Paid Bottle</span>
+                    <button type="button" onclick="selectSaleType('bottle')" id="type-bottle" class="sale-type-btn touch-btn border border-zinc-200 bg-white hover:bg-zinc-50 p-3 rounded-xl text-left flex flex-col justify-between transition">
+                        <span class="text-sm font-bold text-zinc-900"><i class="fa-solid fa-wine-bottle text-[#990000] mr-1.5 text-xs"></i> <span data-i18n="typeBottle">1 Bottle</span></span>
+                        <span class="text-[11px] text-zinc-400 mt-0.5">Paid Bottle</span>
                     </button>
 
-                    <button type="button" onclick="selectSaleType('free_glass')" id="type-free_glass" class="sale-type-btn touch-btn border-2 border-slate-200 bg-slate-50 hover:bg-red-50 p-3.5 rounded-2xl text-left flex flex-col justify-between transition shadow-sm">
-                        <span class="text-sm font-bold text-red-700"><i class="fa-solid fa-gift text-red-600 mr-1.5 text-base"></i> <span data-i18n="typeFreeGlass">Free Glass</span></span>
-                        <span class="text-xs text-slate-500 font-medium mt-1">Complimentary</span>
+                    <button type="button" onclick="selectSaleType('free_glass')" id="type-free_glass" class="sale-type-btn touch-btn border border-zinc-200 bg-white hover:bg-zinc-50 p-3 rounded-xl text-left flex flex-col justify-between transition">
+                        <span class="text-sm font-bold text-zinc-600"><i class="fa-solid fa-gift text-zinc-400 mr-1.5 text-xs"></i> <span data-i18n="typeFreeGlass">Free Glass</span></span>
+                        <span class="text-[11px] text-zinc-400 mt-0.5">Complimentary</span>
                     </button>
 
-                    <button type="button" onclick="selectSaleType('free_bottle')" id="type-free_bottle" class="sale-type-btn touch-btn border-2 border-slate-200 bg-slate-50 hover:bg-red-50 p-3.5 rounded-2xl text-left flex flex-col justify-between transition shadow-sm">
-                        <span class="text-sm font-bold text-emerald-700"><i class="fa-solid fa-wine-bottle text-emerald-600 mr-1.5 text-base"></i> <span data-i18n="typeFreeBottle">Free Bottle</span></span>
-                        <span class="text-xs text-slate-500 font-medium mt-1">Complimentary</span>
+                    <button type="button" onclick="selectSaleType('free_bottle')" id="type-free_bottle" class="sale-type-btn touch-btn border border-zinc-200 bg-white hover:bg-zinc-50 p-3 rounded-xl text-left flex flex-col justify-between transition">
+                        <span class="text-sm font-bold text-zinc-600"><i class="fa-solid fa-gift text-zinc-400 mr-1.5 text-xs"></i> <span data-i18n="typeFreeBottle">Free Bottle</span></span>
+                        <span class="text-[11px] text-zinc-400 mt-0.5">Complimentary</span>
                     </button>
                 </div>
             </div>
 
             <!-- Quantity Selector -->
-            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl p-2 px-4 shadow-sm">
-                <span class="text-sm font-bold text-slate-700" data-i18n="qty">Quantity</span>
+            <div class="flex items-center justify-between bg-zinc-50 border border-zinc-200 rounded-xl p-2 px-4">
+                <span class="text-sm font-semibold text-zinc-700" data-i18n="qty">Quantity</span>
                 <div class="flex items-center space-x-3">
-                    <button type="button" onclick="adjustModalQty(-1)" class="w-10 h-10 rounded-xl bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 font-bold text-lg flex items-center justify-center shadow-sm">-</button>
-                    <span id="modal-sale-qty" class="text-lg font-extrabold text-red-700 w-8 text-center">1</span>
-                    <button type="button" onclick="adjustModalQty(1)" class="w-10 h-10 rounded-xl bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 font-bold text-lg flex items-center justify-center shadow-sm">+</button>
+                    <button type="button" onclick="adjustModalQty(-1)" class="w-9 h-9 rounded-lg bg-white border border-zinc-300 text-zinc-800 hover:bg-zinc-100 font-bold text-base flex items-center justify-center">-</button>
+                    <span id="modal-sale-qty" class="text-base font-bold text-[#990000] w-8 text-center font-mono">1</span>
+                    <button type="button" onclick="adjustModalQty(1)" class="w-9 h-9 rounded-lg bg-white border border-zinc-300 text-zinc-800 hover:bg-zinc-100 font-bold text-base flex items-center justify-center">+</button>
                 </div>
             </div>
 
             <!-- Submit Button -->
-            <button id="btn-confirm-sale" onclick="submitSaleRecord()" class="w-full bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold py-4 rounded-2xl transition shadow-lg text-base touch-btn flex items-center justify-center space-x-2">
-                <i class="fa-solid fa-check text-lg"></i>
+            <button id="btn-confirm-sale" onclick="submitSaleRecord()" class="w-full bg-[#990000] hover:bg-[#7a0000] active:bg-[#600000] text-white font-semibold py-3.5 rounded-xl transition text-sm touch-btn flex items-center justify-center space-x-2 shadow-sm">
+                <i class="fa-solid fa-check text-sm"></i>
                 <span data-i18n="btnConfirmSale">Confirm Log Entry</span>
             </button>
         </div>
     </div>
 
-    <!-- MODAL 2: ITEM LOG & VOID MANAGEMENT (Requirement 1: Click outside to close) -->
-    <div id="modal-history" onclick="closeHistoryModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div onclick="event.stopPropagation()" class="bg-white border border-slate-200 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[85vh] flex flex-col space-y-4">
-            <div class="flex justify-between items-start border-b border-slate-100 pb-3.5">
+    <!-- MODAL 2: ITEM LOG & VOID MANAGEMENT -->
+    <div id="modal-history" onclick="closeHistoryModal()" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div onclick="event.stopPropagation()" class="bg-white border border-zinc-200 w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl p-6 shadow-xl max-h-[85vh] flex flex-col space-y-4">
+            <div class="flex justify-between items-start border-b border-zinc-100 pb-3">
                 <div>
-                    <h3 id="modal-hist-title" class="text-lg font-bold text-slate-900">Item Sales Log</h3>
-                    <p id="modal-hist-subtitle" class="text-xs text-slate-500 font-medium mt-0.5">Manage and void erroneous entries</p>
+                    <h3 id="modal-hist-title" class="text-base font-bold text-zinc-900">Item Sales Log</h3>
+                    <p id="modal-hist-subtitle" class="text-xs text-zinc-500 font-mono mt-0.5">Code</p>
                 </div>
-                <button onclick="closeHistoryModal()" class="text-slate-400 hover:text-slate-700 p-1.5 touch-btn">
-                    <i class="fa-solid fa-xmark text-2xl"></i>
+                <button onclick="closeHistoryModal()" class="text-zinc-400 hover:text-zinc-800 p-1 touch-btn">
+                    <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
 
             <!-- Log list container -->
-            <div id="modal-hist-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1 no-scrollbar my-2 min-h-[200px]">
+            <div id="modal-hist-list" class="flex-1 overflow-y-auto space-y-2 pr-1 no-scrollbar my-2 min-h-[180px]">
                 <!-- Log entries dynamically injected -->
             </div>
 
-            <div class="pt-2 border-t border-slate-100 text-center">
-                <button onclick="closeHistoryModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-2xl text-sm">
+            <div class="pt-2 border-t border-zinc-100 text-center">
+                <button onclick="closeHistoryModal()" class="w-full bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-semibold py-2.5 rounded-xl text-sm">
                     <span data-i18n="close">Close</span>
                 </button>
             </div>
@@ -232,8 +258,8 @@
     </div>
 
     <!-- UI TOAST MESSAGES -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-semibold px-5 py-3 rounded-2xl shadow-2xl z-50 hidden flex items-center space-x-2 border border-slate-700">
-        <i class="fa-solid fa-circle-info text-red-400 text-base"></i>
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-zinc-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg z-50 hidden flex items-center space-x-2 border-l-4 border-[#990000]">
+        <i class="fa-solid fa-circle-check text-red-300 text-sm"></i>
         <span id="toast-msg">Message</span>
     </div>
 
@@ -243,39 +269,44 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // APP DATA MATRIX FROM PROVIDED REFERENCE TABLE (31 Items)
+        // PRODUCT MATRIX (36 Items)
         const WHISKY_DATA = [
-            { id: 1, country: "Scotland", brand: "The Aberlour", code: "SMTHEABER12QT", descEn: "The Aberlour 12 Year Old Single Malt Scotch Whisky", descZh: "亞伯樂12年單一麥芽蘇格蘭威士忌", vol: "15ml", glassPrice: 20, bottleVal: 430 },
-            { id: 2, country: "Scotland", brand: "The Aberlour", code: "SMTHEABER16QT", descEn: "The Aberlour 16 Year Old Single Malt Scotch Whisky", descZh: "亞伯樂16年單一麥芽蘇格蘭威士忌", vol: "15ml", glassPrice: 40, bottleVal: 750 },
-            { id: 3, country: "Scotland", brand: "The Aberlour", code: "SMTHEABER18QT", descEn: "The Aberlour 18 Year Old Single Malt Scotch Whisky", descZh: "亞伯樂18年單一麥芽蘇格蘭威士忌", vol: "15ml", glassPrice: 60, bottleVal: 1080 },
-            { id: 4, country: "Scotland", brand: "The Aberlour", code: "SMTHEABERABQT", descEn: "The Aberlour A'Bunadh Single Malt Scotch Whisky", descZh: "亞伯樂首選原桶單一麥芽蘇格蘭威士忌", vol: "15ml", glassPrice: 50, bottleVal: 935 },
-            { id: 5, country: "Scotland", brand: "Auchentoshan", code: "SWAUCTWQT", descEn: "Auchentoshan Three Wood Single Malt Whisky", descZh: "歐肯特軒三桶單一麥芽威士忌", vol: "15ml", glassPrice: 25, bottleVal: 470 },
-            { id: 6, country: "Scotland", brand: "Auchentoshan", code: "SWAUC12QT", descEn: "Auchentoshan 12 Year Old Single Malt Whisky", descZh: "歐肯特軒12年單一麥芽威士忌", vol: "15ml", glassPrice: 20, bottleVal: 370 },
-            { id: 7, country: "Scotland", brand: "Auchentoshan", code: "SMAUC18QT", descEn: "Auchentoshan 18 Year Old Single Malt Whisky", descZh: "歐肯特軒18年單一麥芽威士忌", vol: "15ml", glassPrice: 50, bottleVal: 970 },
-            { id: 8, country: "Scotland", brand: "Benriach", code: "SWBTOTS10YOQT", descEn: "Benriach The Original Ten 10YO Speyside Single Malt Whisky (Qt.)", descZh: "班瑞克10年單一麥芽威士忌(大號)", vol: "15ml", glassPrice: 25, bottleVal: 450 },
-            { id: 9, country: "Scotland", brand: "Benriach", code: "SWBTSTSQT", descEn: "Benriach The Smoky Ten Speyside 10YO Single Malt Scotch Whisky (Qt.)", descZh: "班瑞克10年泥煤單一麥芽威士忌(大號)", vol: "15ml", glassPrice: 25, bottleVal: 450 },
-            { id: 10, country: "Scotland", brand: "Benriach", code: "SWBTST12YOQT", descEn: "Benriach The Smoky Twelve 12YO Speyside Single Malt Whisky (Qt.)", descZh: "班瑞克12年泥煤單一麥芽威士忌(大號)", vol: "15ml", glassPrice: 30, bottleVal: 520 },
-            { id: 11, country: "Scotland", brand: "Caperdonich", code: "SWCPDN18QT", descEn: "Caperdonich 18 Y.O. Scotch Whisky", descZh: "凱普多尼18年單一麥芽蘇格蘭威士忌", vol: "15ml", glassPrice: 65, bottleVal: 1210 },
-            { id: 12, country: "Scotland", brand: "Caperdonich", code: "SWCPDN21QT", descEn: "Caperdonich 21 Y.O. Scotch Whisky", descZh: "凱普多尼21年單一麥芽蘇格蘭威士忌", vol: "15ml", glassPrice: 135, bottleVal: 2480 },
-            { id: 13, country: "Scotland", brand: "Glen Grant", code: "SMGLENGR18QT", descEn: "Glen Grant 18 Year Old Single Malt Whisky Qt.", descZh: "格蘭冠18年單一麥芽威士忌(大號)", vol: "15ml", glassPrice: 40, bottleVal: 710 },
-            { id: 14, country: "Scotland", brand: "Glen Grant", code: "SMGLENGR21QT", descEn: "Glen Grant 21 Year Old Single Malt Whisky Qt.", descZh: "格蘭冠21年單一麥芽威士忌(大號)", vol: "15ml", glassPrice: 95, bottleVal: 1760 },
-            { id: 15, country: "Scotland", brand: "Glen Grant", code: "SMGLENGR801602QT-06", descEn: "Glen Grant Private Cask (Macau 24 Limited Edition) Qt.", descZh: "格蘭冠2006年原桶單一麥芽威士忌80160-澳門2024特別版 (大號)", vol: "15ml", glassPrice: 90, bottleVal: 1650 },
-            { id: 16, country: "Scotland", brand: "Glenfarclas", code: "SMGLE25QTXX", descEn: "Glenfarclas 25 Year Old Single Malt Whisky", descZh: "格蘭花格25年單一麥芽威士忌", vol: "15ml", glassPrice: 85, bottleVal: 1540 },
-            { id: 17, country: "Japan", brand: "Nikka", code: "SWNIKFBHL", descEn: "Nikka From the Barrel Whisky", descZh: "日果Nikka From the Barrel威士忌", vol: "15ml", glassPrice: 15, bottleVal: 300 },
-            { id: 18, country: "Japan", brand: "Taketsuru", code: "SMTAKPMQT", descEn: "Taketsuru Pure Malt Whisky", descZh: "竹鶴純麥威士忌", vol: "15ml", glassPrice: 25, bottleVal: 480 },
-            { id: 19, country: "Japan", brand: "Yoichi", code: "SMYOISMQT", descEn: "Yoichi Single Malt Whisky", descZh: "余市單一麥芽威士忌", vol: "15ml", glassPrice: 30, bottleVal: 520 },
-            { id: 20, country: "Japan", brand: "Yoichi", code: "SMYOI10QT", descEn: "Yoichi 10 Year Old Single Malt Whisky", descZh: "余市10年單一麥芽威士忌", vol: "15ml", glassPrice: 45, bottleVal: 810 },
-            { id: 21, country: "Japan", brand: "Miyagikyo", code: "SMMIYSMQT", descEn: "Miyagikyo Single Malt Whisky", descZh: "宮城峽單一麥芽威士忌", vol: "15ml", glassPrice: 25, bottleVal: 480 },
-            { id: 22, country: "Japan", brand: "Hibiki", code: "SWHIBABW100QT", descEn: "Hibiki Anniversary Blend Whisky (100th Anniversary)", descZh: "響週年紀念調和威士忌(100週年)", vol: "15ml", glassPrice: 0, bottleVal: 5830 },
-            { id: 23, country: "Japan", brand: "Hibiki", code: "SWHIBIJHQT", descEn: "Hibiki Japanese Harmony Whisky", descZh: "響日本和諧威士忌", vol: "15ml", glassPrice: 40, bottleVal: 780 },
-            { id: 24, country: "Japan", brand: "Hakushu", code: "SWHAKDRQT", descEn: "The Hakushu Distiller's Reserve Single Malt Whisky", descZh: "白州單一麥芽威士忌", vol: "15ml", glassPrice: 40, bottleVal: 780 },
-            { id: 25, country: "Japan", brand: "Tenjaku", code: "SWTENPMQTGB", descEn: "Tenjaku Japanese Pure Malt Whisky with Gift Box", descZh: "天雀日本純麥威士忌禮盒", vol: "15ml", glassPrice: 20, bottleVal: 400 },
-            { id: 26, country: "Taiwan", brand: "Kavalan", code: "SMKAVSOSCSQT", descEn: "Kavalan Solist Oloroso Sherry Single Cask Strength Single Malt Whisky", descZh: "噶瑪蘭經典獨奏Oloroso雪莉桶原酒單一麥芽威士忌", vol: "15ml", glassPrice: 65, bottleVal: 1190 },
-            { id: 27, country: "Taiwan", brand: "Kavalan", code: "SMKAVSBCSQT", descEn: "Kavalan Solist Vinho Barrique Cask Strength Single Malt Whisky", descZh: "噶瑪蘭經典獨奏VINHO酒桶原酒單一麥芽威士忌", vol: "15ml", glassPrice: 70, bottleVal: 1290 },
-            { id: 28, country: "Taiwan", brand: "Kavalan", code: "SMKAV15YOQT", descEn: "Kavalan 15YO Single Malt Whisky (2025 Edition)", descZh: "噶瑪蘭15年單一麥芽威士忌(2025版)", vol: "15ml", glassPrice: 70, bottleVal: 1300 },
-            { id: 29, country: "Australia", brand: "Starward", code: "SWSTARWATFDQT", descEn: "Starward Two Fold Double Grain Whisky Qt.", descZh: "星世Two Fold雙穀物威士忌(大號)", vol: "15ml", glassPrice: 25, bottleVal: 450 },
-            { id: 30, country: "France", brand: "Alfred Giraud", code: "SWALFREDHERQT", descEn: "Alfred Giraud Heritage Whisky Qt.", descZh: "阿爾弗雷德吉羅傳承系列威士忌(大號)", vol: "15ml", glassPrice: 80, bottleVal: 1490 },
-            { id: 31, country: "France", brand: "Alfred Giraud", code: "SWALFREDVOYQT", descEn: "Alfred Giraud Voyage Whisky Qt.", descZh: "阿爾弗雷德吉羅遠航系列威士忌(大號)", vol: "15ml", glassPrice: 100, bottleVal: 1820 }
+            { id: 1, country: "Scotland", brand: "The Aberlour", code: "SMTHEABER12QT", descEn: "The Aberlour 12 Year Old Single Malt Scotch Whisky", descZh: "亞伯樂12年單一麥芽蘇格蘭威士忌", vol: "15ml", glassPrice: 20, bottlePrice: 430, origBottleVal: 430, isPromo: false },
+            { id: 2, country: "Scotland", brand: "The Aberlour", code: "SMTHEABER16QT", descEn: "The Aberlour 16 Year Old Single Malt Scotch Whisky", descZh: "亞伯樂16年單一麥芽蘇格蘭威士忌", vol: "15ml", glassPrice: 40, bottlePrice: 750, origBottleVal: 750, isPromo: false },
+            { id: 3, country: "Scotland", brand: "The Aberlour", code: "SMTHEABER18QT", descEn: "The Aberlour 18 Year Old Single Malt Scotch Whisky", descZh: "亞伯樂18年單一麥芽蘇格蘭威士忌", vol: "15ml", glassPrice: 60, bottlePrice: 1080, origBottleVal: 1080, isPromo: false },
+            { id: 4, country: "Scotland", brand: "The Aberlour", code: "SMTHEABERABQT", descEn: "The Aberlour A'Bunadh Single Malt Scotch Whisky", descZh: "亞伯樂首選原桶單一麥芽蘇格蘭威士忌", vol: "15ml", glassPrice: 50, bottlePrice: 935, origBottleVal: 935, isPromo: false },
+            { id: 5, country: "Scotland", brand: "Caperdonich", code: "SWCPDN18QT", descEn: "Caperdonich 18 Y.O. Scotch Whisky", descZh: "凱普多尼18年單一麥芽蘇格蘭威士忌", vol: "15ml", glassPrice: 65, bottlePrice: 1210, origBottleVal: 1210, isPromo: false },
+            { id: 6, country: "Scotland", brand: "Caperdonich", code: "SWCPDN21QT", descEn: "Caperdonich 21 Y.O. Scotch Whisky", descZh: "凱普多尼21年單一麥芽蘇格蘭威士忌", vol: "15ml", glassPrice: 135, bottlePrice: 2480, origBottleVal: 2480, isPromo: false },
+            { id: 7, country: "Scotland", brand: "Glen Grant", code: "SMGLENGR18QT", descEn: "Glen Grant 18 Year Old Single Malt Whisky", descZh: "格蘭冠18年單一麥芽威士忌", vol: "15ml", glassPrice: 40, bottlePrice: 710, origBottleVal: 710, isPromo: false },
+            { id: 8, country: "Scotland", brand: "Glen Grant", code: "SMGLENGR21QT", descEn: "Glen Grant 21 Year Old Single Malt Whisky", descZh: "格蘭冠21年單一麥芽威士忌", vol: "15ml", glassPrice: 95, bottlePrice: 1760, origBottleVal: 1760, isPromo: false },
+            { id: 9, country: "Scotland", brand: "Glen Grant", code: "SMGLENGR801602QT-06", descEn: "Glen Grant Private Cask (Macau 24 Limited Edition)", descZh: "格蘭冠2006年原桶單一麥芽威士忌80160-澳門2024特別版", vol: "15ml", glassPrice: 90, bottlePrice: 1650, origBottleVal: 1650, isPromo: false },
+            { id: 10, country: "Japan", brand: "Nikka", code: "SWNIKFBHL", descEn: "Nikka From the Barrel Whisky", descZh: "日果Nikka From the Barrel威士忌", vol: "15ml", glassPrice: 15, bottlePrice: 300, origBottleVal: 300, isPromo: false },
+            { id: 11, country: "Japan", brand: "Taketsuru", code: "SMTAKPMQT", descEn: "Taketsuru Pure Malt Whisky", descZh: "竹鶴純麥威士忌", vol: "15ml", glassPrice: 25, bottlePrice: 480, origBottleVal: 480, isPromo: false },
+            { id: 12, country: "Japan", brand: "Yoichi", code: "SMYOISMQT", descEn: "Yoichi Single Malt Whisky", descZh: "余市單一麥芽威士忌", vol: "15ml", glassPrice: 30, bottlePrice: 520, origBottleVal: 520, isPromo: false },
+            { id: 13, country: "Japan", brand: "Yoichi", code: "SMYOI10QT", descEn: "Yoichi 10 Year Old Single Malt Whisky", descZh: "余市10年單一麥芽威士忌", vol: "15ml", glassPrice: 45, bottlePrice: 810, origBottleVal: 810, isPromo: false },
+            { id: 14, country: "Japan", brand: "Miyagikyo", code: "SMMIYSMQT", descEn: "Miyagikyo Single Malt Whisky", descZh: "宮城峽單一麥芽威士忌", vol: "15ml", glassPrice: 25, bottlePrice: 480, origBottleVal: 480, isPromo: false },
+            { id: 15, country: "Japan", brand: "Hibiki", code: "SWHIBABW100QT", descEn: "Hibiki Anniversary Blend Whisky (100th Anniversary)", descZh: "響週年紀念調和威士忌(100週年)", vol: "15ml", glassPrice: 0, bottlePrice: 5830, origBottleVal: 5830, isPromo: false },
+            { id: 16, country: "Japan", brand: "Hibiki", code: "SWHIBIJHQT", descEn: "Hibiki Japanese Harmony Whisky", descZh: "響日本和諧威士忌", vol: "15ml", glassPrice: 40, bottlePrice: 780, origBottleVal: 780, isPromo: false },
+            { id: 17, country: "Japan", brand: "The Hakushu", code: "SWHAKDRQT", descEn: "The Hakushu Distiller's Reserve Single Malt Whisky", descZh: "白州單一麥芽威士忌", vol: "15ml", glassPrice: 40, bottlePrice: 780, origBottleVal: 780, isPromo: false },
+            { id: 18, country: "Taiwan", brand: "Kavalan", code: "SMKAVSOSCSQT", descEn: "Kavalan Solist Oloroso Sherry Single Cask Strength Single Malt Whisky", descZh: "噶瑪蘭經典獨奏Oloroso雪莉桶原酒單一麥芽威士忌", vol: "15ml", glassPrice: 65, bottlePrice: 1190, origBottleVal: 1190, isPromo: false },
+            { id: 19, country: "Taiwan", brand: "Kavalan", code: "SMKAVSBCSQT", descEn: "Kavalan Solist Vinho Barrique Cask Strength Single Malt Whisky", descZh: "噶瑪蘭經典獨奏VINHO酒桶原酒單一麥芽威士忌", vol: "15ml", glassPrice: 70, bottlePrice: 1290, origBottleVal: 1290, isPromo: false },
+            { id: 20, country: "Taiwan", brand: "Kavalan", code: "SMKAV15YOQT", descEn: "Kavalan 15YO Single Malt Whisky (2025 Edition)", descZh: "噶瑪蘭15年單一麥芽威士忌(2025版)", vol: "15ml", glassPrice: 70, bottlePrice: 1300, origBottleVal: 1300, isPromo: false },
+            { id: 21, country: "Scotland", brand: "Ballantine's", code: "SWBAL12QT-BT", descEn: "Ballantine's 12 Year Old Whisky (Qt.) (Booktin Edition)", descZh: "百齡壇金璽12年威士忌 (大號) (Booktin特別版)", vol: "15ml", glassPrice: 10, bottlePrice: 100, origBottleVal: 230, isPromo: true },
+            { id: 22, country: "Scotland", brand: "Ballantine's", code: "SWBAL17SCAEQT", descEn: "Ballantine's 17 Year Old Whisky (Scapa Edition)", descZh: "百齡壇17年威士忌(史加伯酒廠典藏系列)", vol: "15ml", glassPrice: 10, bottlePrice: 250, origBottleVal: 540, isPromo: true },
+            { id: 23, country: "Scotland", brand: "Benriach", code: "SWBTOTS10YOQT", descEn: "Benriach The Original Ten 10YO Speyside Single Malt Whisky", descZh: "班瑞克10年單一麥芽威士忌", vol: "15ml", glassPrice: 10, bottlePrice: 280, origBottleVal: 430, isPromo: true },
+            { id: 24, country: "Scotland", brand: "Benriach", code: "SWBTSTSQT", descEn: "Benriach The Smoky Ten Speyside 10YO Single Malt Scotch Whisky", descZh: "班瑞克10年泥煤單一麥芽威士忌", vol: "15ml", glassPrice: 10, bottlePrice: 320, origBottleVal: 430, isPromo: true },
+            { id: 25, country: "Scotland", brand: "Benriach", code: "SWBTTS12YOQT", descEn: "Benriach The Twelve 12YO Speyside Single Malt Whisky", descZh: "班瑞克12年單一麥芽威士忌", vol: "15ml", glassPrice: 10, bottlePrice: 360, origBottleVal: 500, isPromo: true },
+            { id: 26, country: "Scotland", brand: "Benriach", code: "SWBTST12YOQT", descEn: "Benriach The Smoky Twelve 12YO Speyside Single Malt Whisky", descZh: "班瑞克12年泥煤單一麥芽威士忌", vol: "15ml", glassPrice: 10, bottlePrice: 360, origBottleVal: 500, isPromo: true },
+            { id: 27, country: "Scotland", brand: "Chivas Regal", code: "SWCHIJQT", descEn: "Chivas Regal J&J Scotch Whisky", descZh: "芝華士J&J威士忌", vol: "15ml", glassPrice: 10, bottlePrice: 150, origBottleVal: 350, isPromo: true },
+            { id: 28, country: "Scotland", brand: "Crabbie's", code: "SMCRAYSMSWQT", descEn: "Crabbie's Yardhead Single Malt Scotch Whisky", descZh: "克拉比雅克蘇格蘭單一麥芽威士忌", vol: "15ml", glassPrice: 10, bottlePrice: 130, origBottleVal: 160, isPromo: true },
+            { id: 29, country: "Scotland", brand: "Glenglassaugh", code: "SWGLEN12YOQT", descEn: "Glenglassaugh 12YO Highland Single Malt Scotch Whisky", descZh: "格蘭格拉索12年高地單一麥芽威士忌", vol: "15ml", glassPrice: 10, bottlePrice: 330, origBottleVal: 440, isPromo: true },
+            { id: 30, country: "Scotland", brand: "Glenglassaugh", code: "SWGLENPHQT", descEn: "Glenglassaugh Portsoy Highland Single Malt Scotch Whisky", descZh: "格蘭格拉索波索高地單一麥芽威士忌", vol: "15ml", glassPrice: 10, bottlePrice: 380, origBottleVal: 530, isPromo: true },
+            { id: 31, country: "Scotland", brand: "Glenallachie", code: "SMGLENAL8QT", descEn: "Glenallachie 8 year old Single Malt Whisky", descZh: "艾樂奇8年單一麥芽威士忌", vol: "15ml", glassPrice: 10, bottlePrice: 320, origBottleVal: 620, isPromo: true },
+            { id: 32, country: "Scotland", brand: "Glenallachie", code: "SMGLENAL13QT", descEn: "Glenallachie 13 YO Year of the Horse Limited Edition Whisky", descZh: "艾樂奇13年馬年限定版威士忌", vol: "15ml", glassPrice: 10, bottlePrice: 580, origBottleVal: 810, isPromo: true },
+            { id: 33, country: "Ireland", brand: "Bushmills", code: "SWBUSHMIORIGQT", descEn: "Bushmills Original Irish Whisky", descZh: "鉑仕麥白牌愛爾蘭威士忌", vol: "15ml", glassPrice: 10, bottlePrice: 125, origBottleVal: 170, isPromo: true },
+            { id: 34, country: "Ireland", brand: "The Pogues", code: "SMTHEPSMIWQT", descEn: "The Pogues Single Malt Irish Whiskey", descZh: "棒客樂團愛爾蘭單一麥芽威士忌", vol: "15ml", glassPrice: 10, bottlePrice: 140, origBottleVal: 270, isPromo: true },
+            { id: 35, country: "Ireland", brand: "The Pogues", code: "SWTHEPIWQT", descEn: "The Pogues Irish Whiskey", descZh: "棒客樂團愛爾蘭威士忌", vol: "15ml", glassPrice: 10, bottlePrice: 140, origBottleVal: 240, isPromo: true },
+            { id: 36, country: "Australia", brand: "Starward", code: "SWSTARWATFDQT", descEn: "Starward Two Fold Double Grain Whisky", descZh: "星世Two Fold雙穀物威士忌", vol: "15ml", glassPrice: 10, bottlePrice: 240, origBottleVal: 430, isPromo: true }
         ];
 
         // I18N DICTIONARIES
@@ -287,11 +318,15 @@
                 lblPassword: "Access Password",
                 lblUserName: "Your Name / Staff ID",
                 btnLogin: "Enter System",
-                filterTitle: "Product Filter",
-                resetFilters: "Reset Filters",
-                lblCountry: "Country",
+                totalRevenueLabel: "Total Event Revenue",
+                soldGlassLabel: "Paid Glass:",
+                soldBottleLabel: "Paid Bottle:",
+                filterTitle: "Catalog Filter",
+                resetFilters: "Reset",
+                lblCountry: "Origin / Country",
                 lblBrand: "Brand",
-                allCountries: "All Countries",
+                promoBrandLegend: "Promo Brand",
+                allCountries: "All Origins",
                 allBrands: "All Brands",
                 productList: "Product Catalog",
                 glassPrice: "Glass Price (15ml):",
@@ -305,21 +340,25 @@
                 btnConfirmSale: "Confirm Log Entry",
                 close: "Close",
                 voided: "VOIDED",
-                voidBtn: "Void Record"
+                voidBtn: "Void"
             },
             zh: {
-                title: "威士忌活動銷量記錄系統",
+                title: "威士忌活動銷量記錄",
                 accessTitle: "需要存取密碼",
                 accessSubtitle: "請輸入指定密碼及工作人員名字以進行點數記錄",
                 lblPassword: "存取密碼",
                 lblUserName: "使用者名字 / 員工名稱",
                 btnLogin: "進入系統",
-                filterTitle: "產品目錄篩選",
-                resetFilters: "重置篩選",
-                lblCountry: "國家",
+                totalRevenueLabel: "活動總收入金額",
+                soldGlassLabel: "已售杯數:",
+                soldBottleLabel: "已售支數:",
+                filterTitle: "目錄篩選",
+                resetFilters: "重置",
+                lblCountry: "產地 / 國家",
                 lblBrand: "品牌",
-                allCountries: "所有國家",
-                allBrands: "所有品牌",
+                promoBrandLegend: "活動優惠品牌",
+                allCountries: "全部產地",
+                allBrands: "全部品牌",
                 productList: "產品清單",
                 glassPrice: "單杯金額 (15ml):",
                 bottlePrice: "整支金額:",
@@ -331,8 +370,8 @@
                 qty: "數量",
                 btnConfirmSale: "確認記錄",
                 close: "關閉",
-                voided: "已作廢/已刪除",
-                voidBtn: "作廢此筆交易"
+                voided: "已作廢",
+                voidBtn: "作廢"
             }
         };
 
@@ -345,7 +384,6 @@
         let selectedCountryFilter = '';
         let selectedBrandFilter = '';
 
-        // Local Storage / Memory Fallback Keys
         const STORAGE_KEY_USER = 'whisky_event_user';
         const STORAGE_KEY_SALES = 'whisky_event_sales_fallback';
 
@@ -366,15 +404,13 @@
         let salesRecords = [];
         let isFirebaseConnected = false;
 
-        // Toast Helper
         function showToast(msg) {
             const toast = document.getElementById('toast');
             document.getElementById('toast-msg').innerText = msg;
             toast.classList.remove('hidden');
-            setTimeout(() => { toast.classList.add('hidden'); }, 3000);
+            setTimeout(() => { toast.classList.add('hidden'); }, 2600);
         }
 
-        // PREVENT DOUBLE-TAP ZOOM FOR MOBILE DEVICES
         function preventDoubleTapZoom() {
             let lastTouchEnd = 0;
             document.addEventListener('touchend', function (event) {
@@ -386,18 +422,15 @@
             }, false);
         }
 
-        // INIT & AUTH LOGIC
         window.addEventListener('DOMContentLoaded', async () => {
             preventDoubleTapZoom();
 
-            // Check stored session
             const savedUser = localStorage.getItem(STORAGE_KEY_USER);
             if (savedUser) {
                 currentUser = savedUser;
                 showMainInterface();
             }
 
-            // Initialize Firebase with fallback
             try {
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
@@ -409,13 +442,11 @@
                     try {
                         await signInAnonymously(auth);
                     } catch (authErr) {
-                        console.warn("Firebase Anonymous Auth is disabled or restricted. Falling back to local mode.", authErr);
                         loadLocalSalesFallback();
                     }
                 }
 
                 if (db) {
-                    // Listen to Firestore Realtime Updates
                     const salesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'sales_records');
                     onSnapshot(salesColRef, (snapshot) => {
                         salesRecords = [];
@@ -425,12 +456,10 @@
                         isFirebaseConnected = true;
                         renderProductList();
                     }, (error) => {
-                        console.warn("Firestore listener error, using fallback state:", error);
                         loadLocalSalesFallback();
                     });
                 }
             } catch (err) {
-                console.warn("Firebase initialization skipped/failed. Running offline mode:", err);
                 loadLocalSalesFallback();
             }
 
@@ -464,27 +493,25 @@
             document.getElementById('btn-logout').classList.add('hidden');
 
             document.getElementById('input-pass').value = '';
-            showToast('Logged out successfully / 已成功登出');
+            showToast('Logged out / 已登出');
         }
 
-        // CLEAR ALL RECORDS FUNCTIONALITY
         async function handleClearAllData() {
             const enteredPass = prompt('請輸入清除記錄密碼 / Enter clear password:');
             if (enteredPass === null) return;
 
             if (enteredPass.trim() !== '1235789') {
-                showToast('密碼錯誤，無法清除 / Incorrect password!');
+                showToast('密碼錯誤 / Incorrect password');
                 return;
             }
 
-            const doubleConfirm = confirm('⚠️ 警告：這將會永久刪除所有銷售記錄及作廢記錄，且無法復原！\n確定要全部清除嗎？');
+            const doubleConfirm = confirm('⚠️ 警告：這將會永久刪除所有銷售記錄，無法復原！\n確定要全部清除嗎？');
             if (!doubleConfirm) return;
 
             try {
                 if (isFirebaseConnected && db) {
                     const salesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'sales_records');
                     const snapshot = await getDocs(salesColRef);
-                    
                     const deletePromises = snapshot.docs.map(document => deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'sales_records', document.id)));
                     await Promise.all(deletePromises);
                 }
@@ -492,11 +519,9 @@
                 salesRecords = [];
                 saveLocalSalesFallback();
                 renderProductList();
-
-                showToast('所有記錄已成功清除 / All records cleared!');
+                showToast('所有記錄已清除 / All records cleared');
             } catch (err) {
-                console.error("Error clearing records:", err);
-                showToast('清除記錄失敗 / Failed to clear records.');
+                showToast('清除失敗 / Failed to clear');
             }
         }
 
@@ -513,12 +538,9 @@
         function saveLocalSalesFallback() {
             try {
                 localStorage.setItem(STORAGE_KEY_SALES, JSON.stringify(salesRecords));
-            } catch (e) {
-                console.error("Local storage save error", e);
-            }
+            } catch (e) {}
         }
 
-        // LANGUAGE TOGGLE (Requirement 2: EN / 繁中)
         function setLanguage(lang) {
             currentLang = lang;
             document.getElementById('btn-lang').innerText = lang === 'en' ? '繁中' : 'EN';
@@ -534,21 +556,22 @@
             renderProductList();
         }
 
-        // RENDER FILTER BUTTON PILLS (COUNTRY & BRAND)
+        // RENDER FILTER PILLS
         function renderFilterPills() {
             const countryContainer = document.getElementById('country-pills');
             const countries = [...new Set(WHISKY_DATA.map(item => item.country))];
 
             let countryHtml = `
-                <button type="button" onclick="selectCountryFilter('')" class="pill-btn touch-btn text-xs font-bold px-3.5 py-2 rounded-xl transition shadow-sm border ${selectedCountryFilter === '' ? 'bg-red-700 text-white border-red-700 shadow-md' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'}">
+                <button type="button" onclick="selectCountryFilter('')" class="text-xs font-medium px-3 py-1.5 rounded-lg transition border ${selectedCountryFilter === '' ? 'bg-[#990000] text-white border-[#990000]' : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-100'}">
                     ${I18N[currentLang].allCountries}
                 </button>
             `;
 
             countries.forEach(c => {
                 const isSelected = selectedCountryFilter === c;
+                const safeCountry = c.replace(/'/g, "\\'");
                 countryHtml += `
-                    <button type="button" onclick="selectCountryFilter('${c}')" class="pill-btn touch-btn text-xs font-bold px-3.5 py-2 rounded-xl transition shadow-sm border ${isSelected ? 'bg-red-700 text-white border-red-700 shadow-md' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'}">
+                    <button type="button" onclick="selectCountryFilter('${safeCountry}')" class="text-xs font-medium px-3 py-1.5 rounded-lg transition border ${isSelected ? 'bg-[#990000] text-white border-[#990000]' : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-100'}">
                         ${c}
                     </button>
                 `;
@@ -558,6 +581,7 @@
             renderBrandPills();
         }
 
+        // BRAND PILLS WITH DISTINCT STYLE FOR PROMO BRANDS (Single quote escaped for safe onclick)
         function renderBrandPills() {
             const brandContainer = document.getElementById('brand-pills');
             
@@ -569,16 +593,34 @@
             const brands = [...new Set(filtered.map(item => item.brand))];
 
             let brandHtml = `
-                <button type="button" onclick="selectBrandFilter('')" class="pill-btn touch-btn text-xs font-bold px-3.5 py-2 rounded-xl transition shadow-sm border ${selectedBrandFilter === '' ? 'bg-slate-800 text-white border-slate-800 shadow-md' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'}">
+                <button type="button" onclick="selectBrandFilter('')" class="text-xs font-medium px-3 py-1.5 rounded-lg transition border ${selectedBrandFilter === '' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-zinc-100'}">
                     ${I18N[currentLang].allBrands}
                 </button>
             `;
 
             brands.forEach(b => {
                 const isSelected = selectedBrandFilter === b;
+                const hasPromo = WHISKY_DATA.some(item => item.brand === b && item.isPromo);
+                const safeBrand = b.replace(/'/g, "\\'");
+
+                let btnStyle = '';
+                if (isSelected) {
+                    btnStyle = hasPromo
+                        ? 'bg-[#990000] text-white border-[#990000] shadow-sm'
+                        : 'bg-zinc-900 text-white border-zinc-900 shadow-sm';
+                } else {
+                    btnStyle = hasPromo
+                        ? 'bg-red-50/70 text-[#990000] border-red-200 hover:bg-red-100/70 font-semibold'
+                        : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-100';
+                }
+
+                const dotHtml = hasPromo
+                    ? `<span class="inline-block w-1.5 h-1.5 rounded-full mr-1.5 ${isSelected ? 'bg-white' : 'bg-[#990000]'}"></span>`
+                    : '';
+
                 brandHtml += `
-                    <button type="button" onclick="selectBrandFilter('${b}')" class="pill-btn touch-btn text-xs font-bold px-3.5 py-2 rounded-xl transition shadow-sm border ${isSelected ? 'bg-slate-800 text-white border-slate-800 shadow-md' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'}">
-                        ${b}
+                    <button type="button" onclick="selectBrandFilter('${safeBrand}')" class="text-xs font-medium px-3 py-1.5 rounded-lg transition border flex items-center ${btnStyle}">
+                        ${dotHtml}${b}
                     </button>
                 `;
             });
@@ -600,8 +642,37 @@
             toggleResetButton();
         };
 
-        // RENDER PRODUCTS WITH REALTIME AGGREGATED TOTALS
+        // UPDATE GRAND TOTAL REVENUE BANNER
+        function updateGrandTotals(activeLogs) {
+            let grandRevenue = 0;
+            let grandGlass = 0;
+            let grandBottle = 0;
+
+            const productMap = new Map(WHISKY_DATA.map(item => [item.code, item]));
+
+            activeLogs.forEach(log => {
+                const prod = productMap.get(log.code);
+                if (!prod) return;
+                const qty = log.qty || 1;
+                if (log.type === 'glass') {
+                    grandGlass += qty;
+                    grandRevenue += qty * prod.glassPrice;
+                } else if (log.type === 'bottle') {
+                    grandBottle += qty;
+                    grandRevenue += qty * prod.bottlePrice;
+                }
+            });
+
+            document.getElementById('grand-total-revenue').innerText = `MOP ${grandRevenue.toLocaleString()}`;
+            document.getElementById('grand-total-glass').innerText = grandGlass;
+            document.getElementById('grand-total-bottle').innerText = grandBottle;
+        }
+
+        // RENDER PRODUCTS & REALTIME COUNTERS (Distinct Card Style for Promo Items)
         function renderProductList() {
+            const activeLogs = salesRecords.filter(r => !r.isVoided);
+            updateGrandTotals(activeLogs);
+
             const container = document.getElementById('product-list-container');
             if (!container) return;
 
@@ -615,7 +686,8 @@
                     const matchCode = item.code.toLowerCase().includes(search);
                     const matchEn = item.descEn.toLowerCase().includes(search);
                     const matchZh = item.descZh.toLowerCase().includes(search);
-                    if (!matchCode && !matchEn && !matchZh) return false;
+                    const matchBrand = item.brand.toLowerCase().includes(search);
+                    if (!matchCode && !matchEn && !matchZh && !matchBrand) return false;
                 }
                 return true;
             });
@@ -623,11 +695,9 @@
             document.getElementById('product-count').innerText = `${filtered.length} items`;
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="text-center py-12 text-slate-400 font-semibold text-sm">No matching products found.</div>`;
+                container.innerHTML = `<div class="text-center py-12 text-zinc-400 text-sm">No matching products found.</div>`;
                 return;
             }
-
-            const activeLogs = salesRecords.filter(r => !r.isVoided);
 
             container.innerHTML = filtered.map(item => {
                 const itemLogs = activeLogs.filter(r => r.code === item.code);
@@ -643,68 +713,77 @@
                     if (l.type === 'free_bottle') freeBottleCount += (l.qty || 1);
                 });
 
-                const totalVal = (glassCount * item.glassPrice) + (bottleCount * item.bottleVal);
-
+                const totalVal = (glassCount * item.glassPrice) + (bottleCount * item.bottlePrice);
                 const displayName = currentLang === 'en' ? item.descEn : item.descZh;
 
+                const cardWrapperClass = item.isPromo
+                    ? 'bg-white border border-red-200/90 border-t-[3px] border-t-[#990000] rounded-2xl p-4 flex flex-col justify-between space-y-3 transition shadow-xs'
+                    : 'bg-white border border-zinc-200 rounded-2xl p-4 flex flex-col justify-between space-y-3 transition hover:border-zinc-300';
+
+                const bottlePriceTagClass = item.isPromo
+                    ? 'bg-amber-50 text-amber-950 border border-amber-300/80 px-2.5 py-1 rounded-lg font-mono font-bold flex items-center'
+                    : 'bg-zinc-50 text-zinc-900 border border-zinc-200 px-2.5 py-1 rounded-lg font-mono font-semibold flex items-center';
+
+                const promoLabelText = currentLang === 'en' ? 'EVENT PROMO' : '活動優惠';
+
                 return `
-                    <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm hover:shadow-md flex flex-col justify-between space-y-3.5 transition">
+                    <div class="${cardWrapperClass}">
                         <div class="flex justify-between items-start space-x-3">
                             <div class="flex-1">
-                                <div class="flex items-center space-x-2">
-                                    <span class="text-xs font-mono font-bold bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-md">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[11px] font-mono font-semibold text-zinc-500">
                                         #${item.id} · ${item.code}
                                     </span>
-                                    <span class="text-xs bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-md">${item.country}</span>
+                                    <span class="text-[11px] bg-zinc-100 text-zinc-600 font-medium px-2 py-0.5 rounded">${item.country}</span>
+                                    ${item.isPromo ? `<span class="text-[10px] bg-[#990000] text-white font-semibold px-2 py-0.5 rounded tracking-wide">${promoLabelText}</span>` : ''}
                                 </div>
-                                <h3 class="text-base font-extrabold text-slate-900 mt-2 leading-snug">${displayName}</h3>
+                                <h3 class="text-sm sm:text-base font-bold text-zinc-900 mt-1.5 leading-snug">${displayName}</h3>
                                 
-                                <div class="flex items-center space-x-3 mt-2 text-xs font-bold">
-                                    <span class="bg-red-50 text-red-800 border border-red-100 px-2.5 py-1 rounded-lg flex items-center">
-                                        <i class="fa-solid fa-wine-glass text-red-600 mr-1.5"></i>
-                                        ${item.glassPrice > 0 ? `MOP ${item.glassPrice} / 杯` : '非賣品'}
+                                <div class="flex flex-wrap items-center gap-2 mt-2 text-xs font-medium">
+                                    <span class="bg-zinc-50 text-zinc-700 border border-zinc-200 px-2.5 py-1 rounded-lg font-mono">
+                                        ${item.glassPrice > 0 ? `MOP ${item.glassPrice} / Glass` : 'Not for Glass Sale'}
                                     </span>
-                                    <span class="bg-slate-100 text-slate-800 border border-slate-200 px-2.5 py-1 rounded-lg flex items-center">
-                                        <i class="fa-solid fa-bottle-wine text-slate-600 mr-1.5"></i>
-                                        MOP ${item.bottleVal.toLocaleString()} / 支
+                                    <span class="${bottlePriceTagClass}">
+                                        ${item.isPromo ? `<i class="fa-solid fa-tag text-amber-700 mr-1.5 text-[10px]"></i>` : ''}
+                                        MOP ${item.bottlePrice.toLocaleString()} / Bottle
                                     </span>
                                 </div>
                             </div>
                             
-                            <button onclick="openHistoryModal('${item.code}')" class="text-slate-500 hover:text-red-700 p-2 touch-btn flex flex-col items-center justify-center bg-slate-50 hover:bg-red-50 rounded-xl border border-slate-200">
-                                <i class="fa-solid fa-clock-rotate-left text-base"></i>
-                                <span class="text-[10px] mt-0.5 font-bold">Log</span>
+                            <button onclick="openHistoryModal('${item.code}')" class="text-zinc-500 hover:text-[#990000] p-2 touch-btn flex flex-col items-center justify-center bg-zinc-50 hover:bg-red-50/50 rounded-xl border border-zinc-200 transition">
+                                <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+                                <span class="text-[10px] mt-0.5 font-medium">Log</span>
                             </button>
                         </div>
 
-                        <!-- Real-time Sales Counter Badges -->
-                        <div class="grid grid-cols-4 gap-2 text-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                            <div class="bg-white p-1.5 rounded-lg border border-slate-200 shadow-sm">
-                                <span class="block text-[10px] text-slate-500 font-bold">Glass</span>
-                                <span class="text-sm font-black text-red-600">${glassCount}</span>
+                        <!-- Minimalist Counter Grid -->
+                        <div class="grid grid-cols-4 gap-1.5 text-center bg-zinc-50 p-1.5 rounded-xl border border-zinc-200/80">
+                            <div class="bg-white py-1.5 px-1 rounded-lg border border-zinc-200/60">
+                                <span class="block text-[10px] text-zinc-400 font-medium">Glass</span>
+                                <span class="text-sm font-bold font-mono text-zinc-900">${glassCount}</span>
                             </div>
-                            <div class="bg-white p-1.5 rounded-lg border border-slate-200 shadow-sm">
-                                <span class="block text-[10px] text-slate-500 font-bold">Bottle</span>
-                                <span class="text-sm font-black text-emerald-600">${bottleCount}</span>
+                            <div class="bg-white py-1.5 px-1 rounded-lg border border-zinc-200/60">
+                                <span class="block text-[10px] text-zinc-400 font-medium">Bottle</span>
+                                <span class="text-sm font-bold font-mono text-zinc-900">${bottleCount}</span>
                             </div>
-                            <div class="bg-white p-1.5 rounded-lg border border-slate-200 shadow-sm">
-                                <span class="block text-[10px] text-slate-500 font-bold">F.Glass</span>
-                                <span class="text-sm font-black text-red-500/80">${freeGlassCount}</span>
+                            <div class="bg-white py-1.5 px-1 rounded-lg border border-zinc-200/60">
+                                <span class="block text-[10px] text-zinc-400 font-medium">F.Glass</span>
+                                <span class="text-sm font-semibold font-mono text-zinc-400">${freeGlassCount}</span>
                             </div>
-                            <div class="bg-white p-1.5 rounded-lg border border-slate-200 shadow-sm">
-                                <span class="block text-[10px] text-slate-500 font-bold">F.Bottle</span>
-                                <span class="text-sm font-black text-emerald-500/80">${freeBottleCount}</span>
+                            <div class="bg-white py-1.5 px-1 rounded-lg border border-zinc-200/60">
+                                <span class="block text-[10px] text-zinc-400 font-medium">F.Bottle</span>
+                                <span class="text-sm font-semibold font-mono text-zinc-400">${freeBottleCount}</span>
                             </div>
                         </div>
 
-                        <!-- Price Info & Quick Action Button -->
-                        <div class="flex items-center justify-between pt-1">
-                            <div class="text-xs font-medium">
-                                <span class="text-slate-500">Accumulated Total:</span>
-                                <span class="text-red-700 font-black text-base ml-1">MOP ${totalVal.toLocaleString()}</span>
+                        <!-- Subtotal & Action -->
+                        <div class="flex items-center justify-between pt-0.5">
+                            <div class="text-xs">
+                                <span class="text-zinc-400">Subtotal:</span>
+                                <span class="text-[#990000] font-bold font-mono text-sm ml-1">MOP ${totalVal.toLocaleString()}</span>
                             </div>
-                            <button onclick="openSaleModal('${item.code}')" class="bg-red-600 hover:bg-red-700 active:bg-red-800 text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-md transition flex items-center space-x-1.5 touch-btn">
-                                <i class="fa-solid fa-plus text-xs"></i>
+                            <button onclick="openSaleModal('${item.code}')" class="bg-[#990000] hover:bg-[#7a0000] active:bg-[#600000] text-white px-4 py-2 rounded-xl font-semibold text-xs transition flex items-center space-x-1.5 touch-btn shadow-xs">
+                                <i class="fa-solid fa-plus text-[11px]"></i>
                                 <span>Log Sale</span>
                             </button>
                         </div>
@@ -713,7 +792,6 @@
             }).join('');
         }
 
-        // EVENT LISTENERS SETUP
         function setupEventListeners() {
             document.getElementById('form-auth').addEventListener('submit', (e) => {
                 e.preventDefault();
@@ -721,7 +799,7 @@
                 const name = document.getElementById('input-name').value.trim();
 
                 if (pass !== '9875321') {
-                    showToast('Incorrect password / 密碼錯誤!');
+                    showToast('Incorrect password / 密碼錯誤');
                     return;
                 }
 
@@ -734,17 +812,11 @@
                 localStorage.setItem(STORAGE_KEY_USER, name);
 
                 showMainInterface();
-                showToast(`Welcome ${name}!`);
+                showToast(`Welcome, ${name}`);
             });
 
-            document.getElementById('btn-logout').addEventListener('click', () => {
-                handleLogout();
-            });
-
-            document.getElementById('btn-clear').addEventListener('click', () => {
-                handleClearAllData();
-            });
-
+            document.getElementById('btn-logout').addEventListener('click', handleLogout);
+            document.getElementById('btn-clear').addEventListener('click', handleClearAllData);
             document.getElementById('btn-lang').addEventListener('click', () => {
                 setLanguage(currentLang === 'en' ? 'zh' : 'en');
             });
@@ -782,16 +854,27 @@
             selectedProduct = WHISKY_DATA.find(p => p.code === code);
             if (!selectedProduct) return;
 
-            activeSaleType = 'glass';
+            activeSaleType = selectedProduct.glassPrice > 0 ? 'glass' : 'bottle';
             selectedQty = 1;
 
             document.getElementById('modal-sale-code').innerText = selectedProduct.code;
             document.getElementById('modal-sale-title').innerText = currentLang === 'en' ? selectedProduct.descEn : selectedProduct.descZh;
-            document.getElementById('modal-sale-glass-price').innerText = selectedProduct.glassPrice > 0 ? `MOP ${selectedProduct.glassPrice}` : '非賣品';
-            document.getElementById('modal-sale-bottle-price').innerText = `MOP ${selectedProduct.bottleVal.toLocaleString()}`;
+            document.getElementById('modal-sale-glass-price').innerText = selectedProduct.glassPrice > 0 ? `MOP ${selectedProduct.glassPrice}` : 'N/A';
+            document.getElementById('modal-sale-bottle-price').innerText = `MOP ${selectedProduct.bottlePrice.toLocaleString()}`;
             document.getElementById('modal-sale-qty').innerText = selectedQty;
 
-            selectSaleType('glass');
+            const promoBadge = document.getElementById('modal-sale-promo-badge');
+            const priceBox = document.getElementById('modal-price-box');
+            if (selectedProduct.isPromo) {
+                promoBadge.classList.remove('hidden');
+                promoBadge.innerText = currentLang === 'en' ? 'EVENT PROMO' : '活動優惠';
+                priceBox.className = 'grid grid-cols-2 gap-3 bg-amber-50/70 p-3 rounded-xl border border-amber-200 text-sm';
+            } else {
+                promoBadge.classList.add('hidden');
+                priceBox.className = 'grid grid-cols-2 gap-3 bg-zinc-50 p-3 rounded-xl border border-zinc-200 text-sm';
+            }
+
+            selectSaleType(activeSaleType);
             document.getElementById('modal-sale').classList.remove('hidden');
         };
 
@@ -802,14 +885,14 @@
         window.selectSaleType = function(type) {
             activeSaleType = type;
             document.querySelectorAll('.sale-type-btn').forEach(btn => {
-                btn.classList.remove('border-red-600', 'bg-red-50/80', 'ring-2', 'ring-red-500');
-                btn.classList.add('border-slate-200', 'bg-slate-50');
+                btn.classList.remove('border-[#990000]', 'bg-red-50/40', 'ring-1', 'ring-[#990000]');
+                btn.classList.add('border-zinc-200', 'bg-white');
             });
 
             const activeBtn = document.getElementById(`type-${type}`);
             if (activeBtn) {
-                activeBtn.classList.remove('border-slate-200', 'bg-slate-50');
-                activeBtn.classList.add('border-red-600', 'bg-red-50/80', 'ring-2', 'ring-red-500');
+                activeBtn.classList.remove('border-zinc-200', 'bg-white');
+                activeBtn.classList.add('border-[#990000]', 'bg-red-50/40', 'ring-1', 'ring-[#990000]');
             }
         };
 
@@ -842,10 +925,9 @@
                     saveLocalSalesFallback();
                     renderProductList();
                 }
-                showToast('Sale logged successfully / 記錄成功!');
+                showToast('Sale logged / 記錄已儲存');
             } catch (err) {
-                console.error("Error saving sale record:", err);
-                showToast('Failed to save record.');
+                showToast('Failed to save record');
             }
 
             closeSaleModal();
@@ -863,7 +945,7 @@
             const itemLogs = salesRecords.filter(r => r.code === code).sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
 
             if (itemLogs.length === 0) {
-                listContainer.innerHTML = `<p class="text-center text-slate-400 py-8 text-sm">No transaction records yet.</p>`;
+                listContainer.innerHTML = `<p class="text-center text-zinc-400 py-8 text-xs">No transaction records yet.</p>`;
             } else {
                 listContainer.innerHTML = itemLogs.map(log => {
                     const dateStr = new Date(log.timestamp).toLocaleString();
@@ -876,16 +958,16 @@
                     if (log.type === 'free_bottle') typeLabel = 'Free Bottle (贈支)';
 
                     return `
-                        <div class="border rounded-2xl p-3.5 ${isVoid ? 'bg-slate-100 border-slate-200 opacity-60' : 'bg-slate-50 border-slate-200'} flex justify-between items-center text-xs">
+                        <div class="border rounded-xl p-3 ${isVoid ? 'bg-zinc-100 border-zinc-200 opacity-50' : 'bg-zinc-50 border-zinc-200'} flex justify-between items-center text-xs">
                             <div>
-                                <div class="font-extrabold ${isVoid ? 'text-slate-500 line-through' : 'text-slate-900'} text-sm">
-                                    ${typeLabel} x ${log.qty || 1}
+                                <div class="font-bold ${isVoid ? 'text-zinc-500 line-through' : 'text-zinc-900'} text-sm">
+                                    ${typeLabel} × ${log.qty || 1}
                                 </div>
-                                <div class="text-slate-500 font-medium mt-0.5">By: <span class="font-bold text-slate-700">${log.user}</span> · ${dateStr}</div>
-                                ${isVoid ? `<div class="text-red-600 font-bold text-[10px] mt-1"><i class="fa-solid fa-ban mr-1"></i>Voided by ${log.voidedBy || 'system'}</div>` : ''}
+                                <div class="text-zinc-500 mt-0.5">By <span class="font-semibold text-zinc-700">${log.user}</span> · ${dateStr}</div>
+                                ${isVoid ? `<div class="text-[#990000] font-semibold text-[10px] mt-1">Voided by ${log.voidedBy || 'system'}</div>` : ''}
                             </div>
                             ${!isVoid ? `
-                                <button onclick="voidRecord('${log.id}')" class="bg-red-50 hover:bg-red-100 text-red-700 font-bold border border-red-200 px-3 py-1.5 rounded-xl touch-btn">
+                                <button onclick="voidRecord('${log.id}')" class="bg-white hover:bg-red-50 text-[#990000] font-semibold border border-red-200 px-3 py-1.5 rounded-lg touch-btn">
                                     ${I18N[currentLang].voidBtn}
                                 </button>
                             ` : ''}
@@ -925,8 +1007,7 @@
                 showToast('Transaction voided / 記錄已作廢');
                 closeHistoryModal();
             } catch (err) {
-                console.error("Error voiding record:", err);
-                showToast('Failed to void record.');
+                showToast('Failed to void record');
             }
         };
 
@@ -951,16 +1032,18 @@
 
                 const totalGlasses = glassCount + freeGlassCount;
                 const totalBottles = bottleCount + freeBottleCount;
-                const totalRevenue = (glassCount * item.glassPrice) + (bottleCount * item.bottleVal);
+                const totalRevenue = (glassCount * item.glassPrice) + (bottleCount * item.bottlePrice);
 
                 return {
                     "序號": item.id,
                     "code": item.code,
+                    "Brand": item.brand,
                     "Description - EN": item.descEn,
                     "詳細": item.descZh,
                     "單杯提供容量": item.vol,
                     "單杯金額": item.glassPrice > 0 ? `MOP${item.glassPrice}` : '-',
-                    "整支價值金額(報關需要)": `MOP${item.bottleVal.toLocaleString()}`,
+                    "整支價值金額(原價)": `MOP${item.origBottleVal.toLocaleString()}`,
+                    "活動實際售價(支)": `MOP${item.bottlePrice.toLocaleString()}`,
                     "賣出 Glass": glassCount,
                     "賣出 Bottle": bottleCount,
                     "Free Glass": freeGlassCount,
@@ -977,7 +1060,7 @@
 
             const timestamp = new Date().toISOString().slice(0,10);
             XLSX.writeFile(workbook, `Whisky_Event_Sales_Report_${timestamp}.xlsx`);
-            showToast('Excel report downloaded / 報告導出成功!');
+            showToast('Excel report downloaded / 報告導出成功');
         }
     </script>
 </body>
