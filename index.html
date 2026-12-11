@@ -35,6 +35,7 @@
                     <h1 class="text-base font-bold text-zinc-900 tracking-tight leading-tight" id="header-title">Whisky Event Tracker</h1>
                     <span id="user-badge" class="text-xs font-medium text-zinc-500 hidden flex items-center mt-0.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#990000] mr-1.5"></span><span id="display-user-name"></span>
+                        <span id="sync-badge" class="ml-2 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500">Connecting...</span>
                     </span>
                 </div>
             </div>
@@ -404,6 +405,21 @@
         let salesRecords = [];
         let isFirebaseConnected = false;
 
+        function updateSyncBadge(status) {
+            const badge = document.getElementById('sync-badge');
+            if (!badge) return;
+            if (status === 'cloud') {
+                badge.innerText = currentLang === 'en' ? 'Cloud' : '雲端同步';
+                badge.className = 'ml-2 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200';
+            } else if (status === 'local') {
+                badge.innerText = currentLang === 'en' ? 'Offline' : '本機離線';
+                badge.className = 'ml-2 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200';
+            } else {
+                badge.innerText = currentLang === 'en' ? 'Syncing...' : '連線中...';
+                badge.className = 'ml-2 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500';
+            }
+        }
+
         function showToast(msg) {
             const toast = document.getElementById('toast');
             document.getElementById('toast-msg').innerText = msg;
@@ -431,6 +447,12 @@
                 showMainInterface();
             }
 
+            // Initialize UI and listeners immediately so buttons work even on slow networks
+            renderFilterPills();
+            renderProductList();
+            setupEventListeners();
+            updateSyncBadge('syncing');
+
             try {
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
@@ -442,7 +464,11 @@
                     try {
                         await signInAnonymously(auth);
                     } catch (authErr) {
+                        console.warn('Firebase Anonymous Auth failed, falling back to localStorage:', authErr);
+                        isFirebaseConnected = false;
+                        updateSyncBadge('local');
                         loadLocalSalesFallback();
+                        return;
                     }
                 }
 
@@ -450,23 +476,26 @@
                     const salesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'sales_records');
                     onSnapshot(salesColRef, (snapshot) => {
                         salesRecords = [];
-                        snapshot.forEach(doc => {
-                            salesRecords.push({ id: doc.id, ...doc.data() });
+                        snapshot.forEach(docSnap => {
+                            salesRecords.push({ id: docSnap.id, ...docSnap.data() });
                         });
                         isFirebaseConnected = true;
+                        updateSyncBadge('cloud');
                         renderProductList();
                     }, (error) => {
+                        console.warn('Firestore listener error, falling back to localStorage:', error);
+                        isFirebaseConnected = false;
+                        updateSyncBadge('local');
                         loadLocalSalesFallback();
                     });
                 }
             } catch (err) {
+                console.warn('Firebase init failed, falling back to localStorage:', err);
+                isFirebaseConnected = false;
+                updateSyncBadge('local');
                 loadLocalSalesFallback();
             }
-
-            renderFilterPills();
-            renderProductList();
-            setupEventListeners();
-        });	
+        });
 
         function showMainInterface() {
             document.getElementById('display-user-name').innerText = currentUser;
@@ -554,6 +583,7 @@
 
             renderFilterPills();
             renderProductList();
+            updateSyncBadge(isFirebaseConnected ? 'cloud' : 'local');
         }
 
         // RENDER FILTER PILLS
@@ -653,7 +683,7 @@
             activeLogs.forEach(log => {
                 const prod = productMap.get(log.code);
                 if (!prod) return;
-                const qty = log.qty || 1;
+                const qty = Number(log.qty) || 1;
                 if (log.type === 'glass') {
                     grandGlass += qty;
                     grandRevenue += qty * prod.glassPrice;
@@ -707,10 +737,11 @@
                 let freeBottleCount = 0;
 
                 itemLogs.forEach(l => {
-                    if (l.type === 'glass') glassCount += (l.qty || 1);
-                    if (l.type === 'bottle') bottleCount += (l.qty || 1);
-                    if (l.type === 'free_glass') freeGlassCount += (l.qty || 1);
-                    if (l.type === 'free_bottle') freeBottleCount += (l.qty || 1);
+                    const q = Number(l.qty) || 1;
+                    if (l.type === 'glass') glassCount += q;
+                    if (l.type === 'bottle') bottleCount += q;
+                    if (l.type === 'free_glass') freeGlassCount += q;
+                    if (l.type === 'free_bottle') freeBottleCount += q;
                 });
 
                 const totalVal = (glassCount * item.glassPrice) + (bottleCount * item.bottlePrice);
@@ -1012,8 +1043,39 @@
         };
 
         // EXCEL REPORT GENERATOR
-        function exportToExcel() {
-            const activeLogs = salesRecords.filter(r => !r.isVoided);
+        async function exportToExcel() {
+            if (typeof XLSX === 'undefined') {
+                showToast('Excel library not loaded / Excel 元件未載入，請重新整理');
+                return;
+            }
+
+            // Refresh latest records directly from Firestore if connected
+            let latestRecords = salesRecords;
+            if (isFirebaseConnected && db) {
+                try {
+                    const salesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'sales_records');
+                    const snapshot = await getDocs(salesColRef);
+                    latestRecords = [];
+                    snapshot.forEach(docSnap => {
+                        latestRecords.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    salesRecords = latestRecords;
+                    renderProductList();
+                } catch (err) {
+                    console.warn('Could not refresh Firestore before export, using cached records:', err);
+                }
+            }
+
+            const activeLogs = latestRecords.filter(r => !r.isVoided);
+            const productMap = new Map(WHISKY_DATA.map(item => [item.code, item]));
+
+            let sumGlass = 0;
+            let sumBottle = 0;
+            let sumFreeGlass = 0;
+            let sumFreeBottle = 0;
+            let sumTotalGlasses = 0;
+            let sumTotalBottles = 0;
+            let sumRevenue = 0;
 
             const reportRows = WHISKY_DATA.map(item => {
                 const itemLogs = activeLogs.filter(r => r.code === item.code);
@@ -1024,15 +1086,24 @@
                 let freeBottleCount = 0;
 
                 itemLogs.forEach(l => {
-                    if (l.type === 'glass') glassCount += (l.qty || 1);
-                    if (l.type === 'bottle') bottleCount += (l.qty || 1);
-                    if (l.type === 'free_glass') freeGlassCount += (l.qty || 1);
-                    if (l.type === 'free_bottle') freeBottleCount += (l.qty || 1);
+                    const q = Number(l.qty) || 1;
+                    if (l.type === 'glass') glassCount += q;
+                    if (l.type === 'bottle') bottleCount += q;
+                    if (l.type === 'free_glass') freeGlassCount += q;
+                    if (l.type === 'free_bottle') freeBottleCount += q;
                 });
 
                 const totalGlasses = glassCount + freeGlassCount;
                 const totalBottles = bottleCount + freeBottleCount;
                 const totalRevenue = (glassCount * item.glassPrice) + (bottleCount * item.bottlePrice);
+
+                sumGlass += glassCount;
+                sumBottle += bottleCount;
+                sumFreeGlass += freeGlassCount;
+                sumFreeBottle += freeBottleCount;
+                sumTotalGlasses += totalGlasses;
+                sumTotalBottles += totalBottles;
+                sumRevenue += totalRevenue;
 
                 return {
                     "序號": item.id,
@@ -1041,9 +1112,9 @@
                     "Description - EN": item.descEn,
                     "詳細": item.descZh,
                     "單杯提供容量": item.vol,
-                    "單杯金額": item.glassPrice > 0 ? `MOP${item.glassPrice}` : '-',
-                    "整支價值金額(原價)": `MOP${item.origBottleVal.toLocaleString()}`,
-                    "活動實際售價(支)": `MOP${item.bottlePrice.toLocaleString()}`,
+                    "單杯金額(MOP)": item.glassPrice > 0 ? item.glassPrice : 0,
+                    "整支價值金額(原價 MOP)": item.origBottleVal,
+                    "活動實際售價(MOP)": item.bottlePrice,
                     "賣出 Glass": glassCount,
                     "賣出 Bottle": bottleCount,
                     "Free Glass": freeGlassCount,
@@ -1054,13 +1125,145 @@
                 };
             });
 
-            const worksheet = XLSX.utils.json_to_sheet(reportRows);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, "Sales Summary");
+            // Include any legacy/unmatched product codes so historical records are never lost
+            const unmatchedCodes = [...new Set(activeLogs.map(r => r.code).filter(c => !productMap.has(c)))];
+            unmatchedCodes.forEach(code => {
+                const itemLogs = activeLogs.filter(r => r.code === code);
+                let glassCount = 0, bottleCount = 0, freeGlassCount = 0, freeBottleCount = 0;
+                itemLogs.forEach(l => {
+                    const q = Number(l.qty) || 1;
+                    if (l.type === 'glass') glassCount += q;
+                    if (l.type === 'bottle') bottleCount += q;
+                    if (l.type === 'free_glass') freeGlassCount += q;
+                    if (l.type === 'free_bottle') freeBottleCount += q;
+                });
+                const sample = itemLogs[0] || {};
+                const totalGlasses = glassCount + freeGlassCount;
+                const totalBottles = bottleCount + freeBottleCount;
 
-            const timestamp = new Date().toISOString().slice(0,10);
-            XLSX.writeFile(workbook, `Whisky_Event_Sales_Report_${timestamp}.xlsx`);
-            showToast('Excel report downloaded / 報告導出成功');
+                sumGlass += glassCount;
+                sumBottle += bottleCount;
+                sumFreeGlass += freeGlassCount;
+                sumFreeBottle += freeBottleCount;
+                sumTotalGlasses += totalGlasses;
+                sumTotalBottles += totalBottles;
+
+                reportRows.push({
+                    "序號": "Legacy",
+                    "code": code,
+                    "Brand": "-",
+                    "Description - EN": sample.productEn || "(Legacy Item)",
+                    "詳細": sample.productZh || "(舊清單產品)",
+                    "單杯提供容量": "15ml",
+                    "單杯金額(MOP)": 0,
+                    "整支價值金額(原價 MOP)": 0,
+                    "活動實際售價(MOP)": 0,
+                    "賣出 Glass": glassCount,
+                    "賣出 Bottle": bottleCount,
+                    "Free Glass": freeGlassCount,
+                    "Free Bottle": freeBottleCount,
+                    "總銷量(杯)": totalGlasses,
+                    "總銷量(支)": totalBottles,
+                    "總銷售金額(MOP)": 0
+                });
+            });
+
+            // Append Grand Total row
+            reportRows.push({
+                "序號": "TOTAL",
+                "code": "",
+                "Brand": "",
+                "Description - EN": "GRAND TOTAL / 總計",
+                "詳細": "",
+                "單杯提供容量": "",
+                "單杯金額(MOP)": "",
+                "整支價值金額(原價 MOP)": "",
+                "活動實際售價(MOP)": "",
+                "賣出 Glass": sumGlass,
+                "賣出 Bottle": sumBottle,
+                "Free Glass": sumFreeGlass,
+                "Free Bottle": sumFreeBottle,
+                "總銷量(杯)": sumTotalGlasses,
+                "總銷量(支)": sumTotalBottles,
+                "總銷售金額(MOP)": sumRevenue
+            });
+
+            // Sheet 2: Detailed Transaction Log (newest first)
+            const logRows = [...latestRecords]
+                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+                .map(log => {
+                    const prod = productMap.get(log.code);
+                    const qty = Number(log.qty) || 1;
+                    let unitPrice = 0;
+                    let typeLabel = log.type;
+                    if (log.type === 'glass') {
+                        unitPrice = prod ? prod.glassPrice : 0;
+                        typeLabel = 'Paid Glass (賣杯)';
+                    } else if (log.type === 'bottle') {
+                        unitPrice = prod ? prod.bottlePrice : 0;
+                        typeLabel = 'Paid Bottle (賣支)';
+                    } else if (log.type === 'free_glass') {
+                        typeLabel = 'Free Glass (贈杯)';
+                    } else if (log.type === 'free_bottle') {
+                        typeLabel = 'Free Bottle (贈支)';
+                    }
+                    const amount = log.isVoided ? 0 : qty * unitPrice;
+
+                    return {
+                        "時間": log.timestamp ? new Date(log.timestamp).toLocaleString() : "",
+                        "員工": log.user || "",
+                        "code": log.code || "",
+                        "Brand": prod ? prod.brand : "-",
+                        "產品名稱 (EN)": log.productEn || (prod ? prod.descEn : ""),
+                        "產品名稱 (中文)": log.productZh || (prod ? prod.descZh : ""),
+                        "交易類型": typeLabel,
+                        "數量": qty,
+                        "單價(MOP)": unitPrice,
+                        "金額(MOP)": amount,
+                        "狀態": log.isVoided ? "VOIDED (已作廢)" : "Active (有效)",
+                        "作廢人員": log.voidedBy || ""
+                    };
+                });
+
+            try {
+                const summarySheet = XLSX.utils.json_to_sheet(reportRows);
+                summarySheet['!cols'] = [
+                    { wch: 7 }, { wch: 22 }, { wch: 16 }, { wch: 44 }, { wch: 32 },
+                    { wch: 10 }, { wch: 14 }, { wch: 18 }, { wch: 16 },
+                    { wch: 11 }, { wch: 12 }, { wch: 11 }, { wch: 12 },
+                    { wch: 11 }, { wch: 11 }, { wch: 16 }
+                ];
+
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, summarySheet, "Sales Summary");
+
+                const logSheet = XLSX.utils.json_to_sheet(
+                    logRows.length > 0 ? logRows : [{ "訊息": "No transaction records / 暫無交易紀錄" }]
+                );
+                logSheet['!cols'] = [
+                    { wch: 22 }, { wch: 14 }, { wch: 22 }, { wch: 16 },
+                    { wch: 40 }, { wch: 30 }, { wch: 20 }, { wch: 8 },
+                    { wch: 12 }, { wch: 12 }, { wch: 16 }, { wch: 14 }
+                ];
+                XLSX.utils.book_append_sheet(workbook, logSheet, "Transaction Log");
+
+                // Use local date + time so repeated exports never collide or open stale cached files
+                const now = new Date();
+                const pad = n => String(n).padStart(2, '0');
+                const localStamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+                const fileName = `Whisky_Event_Sales_Report_${localStamp}.xlsx`;
+
+                XLSX.writeFile(workbook, fileName);
+
+                if (activeLogs.length === 0) {
+                    showToast('注意：目前無有效紀錄，導出檔案金額為 MOP 0');
+                } else {
+                    showToast(`已導出 ${activeLogs.length} 筆紀錄 · MOP ${sumRevenue.toLocaleString()}`);
+                }
+            } catch (err) {
+                console.error('Excel export failed:', err);
+                showToast('導出失敗，請改用 Safari / Chrome 開啟網頁重試');
+            }
         }
     </script>
 </body>
